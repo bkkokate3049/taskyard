@@ -19,7 +19,7 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
-import { useMemo, useState, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import { moveCard, moveColumn } from "./actions";
 import { AddColumnForm } from "./add-column-form";
 import { BoardColumn } from "./board-column";
@@ -28,15 +28,18 @@ import {
   moveCardInColumns,
   moveColumnInColumns,
   type ColumnData,
+  type MemberOption,
 } from "./board-state";
 import styles from "./board-view.module.scss";
 import { cardCollisionDetection } from "./collision";
+import { CardDialog } from "./card-dialog";
 
 type BoardColumnsProps = {
   boardId: string;
   initialColumns: ColumnData[];
   canEdit: boolean;
   canManage: boolean;
+  members: MemberOption[];
 };
 
 type ActiveItem = { id: string; type: "card" | "column" };
@@ -58,12 +61,16 @@ export function BoardColumns({
   initialColumns,
   canEdit,
   canManage,
+  members,
 }: BoardColumnsProps) {
   const [columns, setColumns] = useState(initialColumns);
   const [syncedFrom, setSyncedFrom] = useState(initialColumns);
   const [active, setActive] = useState<ActiveItem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const openCard = useCallback((cardId: string) => setSelectedId(cardId), []);
+  const closeCard = useCallback(() => setSelectedId(null), []);
 
   if (initialColumns !== syncedFrom) {
     setSyncedFrom(initialColumns);
@@ -78,6 +85,9 @@ export function BoardColumns({
   const cards = useMemo(() => columns.flatMap((column) => column.cards), [columns]);
   const activeCard =
     active?.type === "card" ? cards.find((card) => card.id === active.id) : undefined;
+  const selectedCard = selectedId
+    ? cards.find((card) => card.id === selectedId)
+    : undefined;
   const activeColumn =
     active?.type === "column"
       ? columns.find((column) => column.id === active.id)
@@ -216,52 +226,64 @@ export function BoardColumns({
   }
 
   return (
-    <DndContext
-      id="board-dnd"
-      sensors={sensors}
-      collisionDetection={collisionDetection}
-      accessibility={{ announcements }}
-      onDragStart={handleDragStart}
-      onDragOver={handleDragOver}
-      onDragEnd={handleDragEnd}
-      onDragCancel={handleDragCancel}
-    >
-      {error ? (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
+    <>
+      <DndContext
+        id="board-dnd"
+        sensors={sensors}
+        collisionDetection={collisionDetection}
+        accessibility={{ announcements }}
+        onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
+        onDragEnd={handleDragEnd}
+        onDragCancel={handleDragCancel}
+      >
+        {error ? (
+          <p role="alert" className={styles.error}>
+            {error}
+          </p>
+        ) : null}
+
+        <div className={styles.columns} aria-busy={isPending}>
+          <SortableContext
+            items={columns.map((column) => column.id)}
+            strategy={horizontalListSortingStrategy}
+          >
+            {columns.map((column) => (
+              <BoardColumn
+                key={column.id}
+                boardId={boardId}
+                column={column}
+                canEdit={canEdit}
+                canManage={canManage}
+                onOpenCard={openCard}
+              />
+            ))}
+          </SortableContext>
+          {canEdit ? (
+            <div className={styles.addColumn}>
+              <AddColumnForm boardId={boardId} />
+            </div>
+          ) : null}
+        </div>
+
+        <DragOverlay>
+          {activeCard ? <div className={styles.overlay}>{activeCard.title}</div> : null}
+          {activeColumn ? (
+            <div className={styles.overlay}>
+              {activeColumn.title} ({activeColumn.cards.length})
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
+      {selectedCard ? (
+        <CardDialog
+          key={selectedCard.id}
+          card={selectedCard}
+          members={members}
+          canEdit={canEdit}
+          onClose={closeCard}
+        />
       ) : null}
-
-      <div className={styles.columns} aria-busy={isPending}>
-        <SortableContext
-          items={columns.map((column) => column.id)}
-          strategy={horizontalListSortingStrategy}
-        >
-          {columns.map((column) => (
-            <BoardColumn
-              key={column.id}
-              boardId={boardId}
-              column={column}
-              canEdit={canEdit}
-              canManage={canManage}
-            />
-          ))}
-        </SortableContext>
-        {canEdit ? (
-          <div className={styles.addColumn}>
-            <AddColumnForm boardId={boardId} />
-          </div>
-        ) : null}
-      </div>
-
-      <DragOverlay>
-        {activeCard ? <div className={styles.overlay}>{activeCard.title}</div> : null}
-        {activeColumn ? (
-          <div className={styles.overlay}>
-            {activeColumn.title} ({activeColumn.cards.length})
-          </div>
-        ) : null}
-      </DragOverlay>
-    </DndContext>
+    </>
   );
 }

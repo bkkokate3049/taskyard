@@ -20,6 +20,7 @@ type BoardColumnProps = {
   column: ColumnData;
   canEdit: boolean;
   canManage: boolean;
+  onOpenCard: (cardId: string) => void;
 };
 
 export const BoardColumn = memo(function BoardColumn({
@@ -27,6 +28,7 @@ export const BoardColumn = memo(function BoardColumn({
   column,
   canEdit,
   canManage,
+  onOpenCard,
 }: BoardColumnProps) {
   const {
     attributes,
@@ -107,6 +109,7 @@ export const BoardColumn = memo(function BoardColumn({
                   card={card}
                   columnId={column.id}
                   canEdit={canEdit}
+                  onOpen={onOpenCard}
                 />
               ))}
             </ul>

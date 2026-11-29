@@ -2,23 +2,24 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { deleteCard, renameCard } from "./actions";
-import { ConfirmDeleteForm } from "./confirm-delete-form";
-import { RenameForm } from "./rename-form";
-import type { CardData } from "./board-state";
-import styles from "./board-view.module.scss";
+import { AlignLeft, CalendarDays } from "lucide-react";
 import { memo } from "react";
+import type { CardData } from "./board-state";
+import { formatDueDate } from "./due-date";
+import styles from "./board-view.module.scss";
 
 type SortableCardProps = {
   card: CardData;
   columnId: string;
   canEdit: boolean;
+  onOpen: (cardId: string) => void;
 };
 
 export const SortableCard = memo(function SortableCard({
   card,
   columnId,
   canEdit,
+  onOpen,
 }: SortableCardProps) {
   const {
     attributes,
@@ -41,7 +42,14 @@ export const SortableCard = memo(function SortableCard({
       className={classes}
     >
       <div className={styles.cardHeader}>
-        <p className={styles.cardTitle}>{card.title}</p>
+        <button
+          type="button"
+          className={styles.cardButton}
+          aria-haspopup="dialog"
+          onClick={() => onOpen(card.id)}
+        >
+          {card.title}
+        </button>
         {canEdit ? (
           <button
             type="button"
@@ -55,24 +63,23 @@ export const SortableCard = memo(function SortableCard({
           </button>
         ) : null}
       </div>
-      <span className={styles.assignee}>{card.assigneeName ?? "Unassigned"}</span>
-      {canEdit ? (
-        <div className={styles.tools}>
-          <RenameForm
-            action={renameCard}
-            id={card.id}
-            value={card.title}
-            maxLength={200}
-            label={`Rename card ${card.title}`}
-          />
-          <ConfirmDeleteForm
-            action={deleteCard}
-            id={card.id}
-            itemName={card.title}
-            label={`Delete card ${card.title}`}
-          />
-        </div>
-      ) : null}
+
+      <div className={styles.metaRow}>
+        <span className={styles.assignee}>{card.assigneeName ?? "Unassigned"}</span>
+        {card.dueDate ? (
+          <span className={styles.meta}>
+            <CalendarDays size={14} aria-hidden="true" />
+            <span className="visually-hidden">Due </span>
+            {formatDueDate(card.dueDate)}
+          </span>
+        ) : null}
+        {card.description ? (
+          <span className={styles.meta} title="Has a description">
+            <AlignLeft size={14} aria-hidden="true" />
+            <span className="visually-hidden">Has a description</span>
+          </span>
+        ) : null}
+      </div>
     </li>
   );
 });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseDueDate } from "./due-date";
 
 const id = z.string().min(1);
 
@@ -27,7 +28,19 @@ export const createColumnSchema = z.object({ boardId: id, title: columnTitle });
 export const createCardSchema = z.object({ boardId: id, columnId: id, title: cardTitle });
 
 export const renameColumnSchema = z.object({ columnId: id, title: columnTitle });
-export const renameCardSchema = z.object({ cardId: id, title: cardTitle });
+export const updateCardSchema = z.object({
+  cardId: id,
+  title: cardTitle,
+  description: z.string().trim().max(2000, "Keep the description under 2000 characters"),
+  dueDate: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || parseDueDate(value) !== null,
+      "Enter a valid due date",
+    ),
+  assigneeId: z.string().trim(),
+});
 
 export const deleteColumnSchema = z.object({ columnId: id });
 export const deleteCardSchema = z.object({ cardId: id });

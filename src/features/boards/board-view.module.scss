@@ -158,3 +158,33 @@
   margin-bottom: var(--space-3);
   color: #dc2626;
 }
+.cardButton {
+  flex: 1;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-weight: 500;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}

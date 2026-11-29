@@ -18,7 +18,10 @@ export function getBoardForUser(boardId: string, userId: string) {
     select: {
       id: true,
       title: true,
-      members: { where: { userId }, select: { role: true } },
+      members: {
+        orderBy: { createdAt: "asc" },
+        select: { userId: true, role: true, user: { select: { name: true } } },
+      },
       columns: {
         orderBy: { position: "asc" },
         select: {
@@ -29,6 +32,9 @@ export function getBoardForUser(boardId: string, userId: string) {
             select: {
               id: true,
               title: true,
+              description: true,
+              dueDate: true,
+              assigneeId: true,
               assignee: { select: { name: true } },
             },
           },
