@@ -5,7 +5,8 @@ import { auth } from "@/lib/auth";
 import { canEditBoard, canManageBoard } from "@/lib/roles";
 import { getBoardForUser } from "@/server/boards";
 import { BoardColumns } from "./board-columns";
-import type { ColumnData } from "./board-state";
+import type { ColumnData, MemberOption } from "./board-state";
+import { toDateInputValue } from "./due-date";
 import styles from "./board-view.module.scss";
 
 type BoardViewProps = {
@@ -18,17 +19,25 @@ export async function BoardView({ params }: BoardViewProps) {
 
   const session = await auth();
   if (!session?.user?.id) redirect("/");
+  const userId = session.user.id;
 
-  const board = await getBoardForUser(boardId, session.user.id);
+  const board = await getBoardForUser(boardId, userId);
   if (!board) notFound();
 
-  const role = board.members[0]?.role;
+  const role = board.members.find((member) => member.userId === userId)?.role;
+  const members: MemberOption[] = board.members.map((member) => ({
+    id: member.userId,
+    name: member.user.name ?? "Unnamed member",
+  }));
   const columns: ColumnData[] = board.columns.map((column) => ({
     id: column.id,
     title: column.title,
     cards: column.cards.map((card) => ({
       id: card.id,
       title: card.title,
+      description: card.description,
+      dueDate: toDateInputValue(card.dueDate),
+      assigneeId: card.assigneeId,
       assigneeName: card.assignee?.name ?? null,
     })),
   }));
@@ -45,6 +54,7 @@ export async function BoardView({ params }: BoardViewProps) {
       <BoardColumns
         boardId={board.id}
         initialColumns={columns}
+        members={members}
         canEdit={canEditBoard(role)}
         canManage={canManageBoard(role)}
       />

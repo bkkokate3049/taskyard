@@ -1,4 +1,12 @@
-export type CardData = { id: string; title: string; assigneeName: string | null };
+export type CardData = {
+  id: string;
+  title: string;
+  assigneeName: string | null;
+  description?: string | null;
+  dueDate?: string | null;
+  assigneeId?: string | null;
+};
+export type MemberOption = { id: string; name: string };
 export type ColumnData = { id: string; title: string; cards: CardData[] };
 
 export function findColumnId(columns: ColumnData[], id: string): string | undefined {

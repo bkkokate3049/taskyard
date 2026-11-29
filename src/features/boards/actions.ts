@@ -13,11 +13,12 @@ import {
   deleteColumnSchema,
   moveCardSchema,
   moveColumnSchema,
-  renameCardSchema,
   renameColumnSchema,
+  updateCardSchema,
 } from "./schemas";
 import type { Role } from "@/generated/prisma/enums";
 import { positionAt } from "./ordering";
+import { parseDueDate } from "./due-date";
 
 const POSITION_STEP = 1000;
 const MAX_COLUMNS = 20;
@@ -229,20 +230,23 @@ export async function deleteColumn(
   return { ok: true };
 }
 
-export async function renameCard(
+export async function updateCard(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
   const session = await auth();
   if (!session?.user?.id) return { error: "You must be signed in." };
 
-  const parsed = renameCardSchema.safeParse({
-    cardId: formData.get("id"),
+  const parsed = updateCardSchema.safeParse({
+    cardId: formData.get("cardId"),
     title: formData.get("title"),
+    description: formData.get("description") ?? "",
+    dueDate: formData.get("dueDate") ?? "",
+    assigneeId: formData.get("assigneeId") ?? "",
   });
   if (!parsed.success)
     return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  const { cardId, title } = parsed.data;
+  const { cardId, title, description, dueDate, assigneeId } = parsed.data;
 
   const card = await db.card.findUnique({
     where: { id: cardId },
@@ -254,7 +258,22 @@ export async function renameCard(
   const denied = checkAccess(await getBoardRole(boardId, session.user.id), canEditBoard);
   if (denied) return { error: denied };
 
-  await db.card.updateMany({ where: { id: cardId }, data: { title } });
+  if (assigneeId !== "") {
+    const assigneeRole = await getBoardRole(boardId, assigneeId);
+    if (assigneeRole === null)
+      return { error: "That person isn't a member of this board." };
+  }
+
+  await db.card.updateMany({
+    where: { id: cardId },
+    data: {
+      title,
+      description: description === "" ? null : description,
+      dueDate: dueDate === "" ? null : parseDueDate(dueDate),
+      assigneeId: assigneeId === "" ? null : assigneeId,
+    },
+  });
+
   revalidatePath(`/boards/${boardId}`);
   return { ok: true };
 }

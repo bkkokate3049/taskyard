@@ -6,8 +6,8 @@ import {
   deleteCardSchema,
   moveCardSchema,
   moveColumnSchema,
-  renameCardSchema,
   renameColumnSchema,
+  updateCardSchema,
 } from "./schemas";
 
 describe("createBoardSchema", () => {
@@ -61,8 +61,41 @@ describe("rename and delete columns", () => {
     expect(result.title).toBe("Review");
   });
 
-  it("rejects an empty card title", () => {
-    expect(renameCardSchema.safeParse({ cardId: "K1", title: " " }).success).toBe(false);
+  describe("updateCardSchema", () => {
+    const valid = {
+      cardId: "k1",
+      title: "  Fix bug  ",
+      description: "",
+      dueDate: "",
+      assigneeId: "",
+    };
+
+    it("trims the title and accepts empty optional fields", () => {
+      const result = updateCardSchema.parse(valid);
+      expect(result.title).toBe("Fix bug");
+    });
+
+    it("rejects an empty title", () => {
+      expect(updateCardSchema.safeParse({ ...valid, title: "  " }).success).toBe(false);
+    });
+
+    it("rejects an invalid due date", () => {
+      expect(
+        updateCardSchema.safeParse({ ...valid, dueDate: "2026-02-30" }).success,
+      ).toBe(false);
+    });
+
+    it("accepts a valid due date", () => {
+      expect(
+        updateCardSchema.safeParse({ ...valid, dueDate: "2026-12-01" }).success,
+      ).toBe(true);
+    });
+
+    it("rejects a description over 2000 characters", () => {
+      expect(
+        updateCardSchema.safeParse({ ...valid, description: "a".repeat(2001) }).success,
+      ).toBe(false);
+    });
   });
 
   it("requires an id to delete a card", () => {
