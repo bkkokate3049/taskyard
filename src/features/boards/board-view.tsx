@@ -39,6 +39,7 @@ export async function BoardView({ params }: BoardViewProps) {
       dueDate: toDateInputValue(card.dueDate),
       assigneeId: card.assigneeId,
       assigneeName: card.assignee?.name ?? null,
+      commentCount: card._count.comments,
     })),
   }));
 

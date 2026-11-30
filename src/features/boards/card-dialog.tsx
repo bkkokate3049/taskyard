@@ -14,6 +14,7 @@ import type { CardData, MemberOption } from "./board-state";
 import { ConfirmDeleteForm } from "./confirm-delete-form";
 import { formatDueDate } from "./due-date";
 import styles from "./card-dialog.module.scss";
+import { CommentsSection } from "../comments/comments-section";
 
 type DialogProps = {
   labelledBy: string;
@@ -160,7 +161,7 @@ function CardEditor({ card, members, onClose }: CardEditorProps) {
           </Button>
         </div>
       </form>
-
+      <CommentsSection cardId={card.id} />
       <div className={styles.danger}>
         <ConfirmDeleteForm
           action={deleteCard}
@@ -187,6 +188,7 @@ function CardDetails({ card, onClose }: { card: CardData; onClose: () => void })
         <dt>Assignee</dt>
         <dd>{card.assigneeName ?? "Unassigned"}</dd>
       </dl>
+      <CommentsSection cardId={card.id} />
       <div className={styles.actions}>
         <Button type="button" variant="secondary" onClick={onClose}>
           Close

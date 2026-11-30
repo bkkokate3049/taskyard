@@ -2,7 +2,7 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { AlignLeft, CalendarDays } from "lucide-react";
+import { AlignLeft, CalendarDays, MessageSquare } from "lucide-react";
 import { memo } from "react";
 import type { CardData } from "./board-state";
 import { formatDueDate } from "./due-date";
@@ -77,6 +77,13 @@ export const SortableCard = memo(function SortableCard({
           <span className={styles.meta} title="Has a description">
             <AlignLeft size={14} aria-hidden="true" />
             <span className="visually-hidden">Has a description</span>
+          </span>
+        ) : null}
+        {card.commentCount ? (
+          <span className={styles.meta} title="Comments">
+            <MessageSquare size={14} aria-hidden="true" />
+            <span className="visually-hidden">Comments: </span>
+            {card.commentCount}
           </span>
         ) : null}
       </div>

@@ -5,6 +5,7 @@ export type CardData = {
   description?: string | null;
   dueDate?: string | null;
   assigneeId?: string | null;
+  commentCount?: number;
 };
 export type MemberOption = { id: string; name: string };
 export type ColumnData = { id: string; title: string; cards: CardData[] };
