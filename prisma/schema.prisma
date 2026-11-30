@@ -31,6 +31,7 @@ model User {
   assignedCards  Card[]        @relation("CardAssignee")
   accounts       Account[]
   createdInvites Invite[]      @relation("InviteCreator")
+  comments       Comment[]     @relation("CommentAuthor")
 }
 
 model Board {
@@ -83,8 +84,9 @@ model Card {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  column   Column @relation(fields: [columnId], references: [id], onDelete: Cascade)
-  assignee User?  @relation("CardAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  column   Column    @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  assignee User?     @relation("CardAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  comments Comment[]
 
   @@index([columnId, position])
   @@index([assigneeId])
@@ -126,4 +128,18 @@ model Invite {
   createdBy User? @relation("InviteCreator", fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([boardId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  body      String
+  cardId    String
+  authorId  String?
+  createdAt DateTime @default(now())
+
+  card   Card  @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  author User? @relation("CommentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([cardId, createdAt])
+  @@index([authorId])
 }

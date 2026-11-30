@@ -36,6 +36,7 @@ export function getBoardForUser(boardId: string, userId: string) {
               dueDate: true,
               assigneeId: true,
               assignee: { select: { name: true } },
+              _count: { select: { comments: true } },
             },
           },
         },
